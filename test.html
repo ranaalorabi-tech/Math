@@ -1,0 +1,411 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GEOMTRY!</title>
+
+  <style>
+  :root {
+    --bg1: #CAAE92;
+    --bg2: #483C32;
+    --bg3: #F6E7FF;
+    --accent: #8A7A5D;
+    --muted: #8A7A5D;
+    --card: rgba(219, 201, 184);
+    --radius: 19px;
+    --max-width: 4000px;
+    --sidebar-width: 250px;
+    --font-stack: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html,body { height: 100%; font-family: var(--font-stack); color: #333; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; }
+
+  body {
+    min-height: 100%;
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+    background-image: url("19.png");
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+    cursor: none; /* Hide default cursor */
+  }
+
+  .body img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* === Sidebar Toggle === */
+  .toggle-btn {
+    position: fixed;
+    top: 10px;
+    left: 20px;
+    background-color: rgba(219, 201, 184, 0.9);
+    color: #4b3b4f;
+    font-weight: bold;
+    border: 2px solid #8A7A5D;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    z-index: 1001;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+  }
+
+  .toggle-btn:hover { background-color: rgba(237, 232, 208, 0.95); }
+
+  /* === Sidebar === */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: var(--sidebar-width);
+    background-image: url("20.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    padding: 80px 20px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translateX(-100%);
+    opacity: 0;
+    transition: all 0.4s ease;
+    z-index: 1000;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    opacity: 0.9;
+  }
+
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255,255,255,0.6);
+    z-index: 0;
+  }
+
+  .sidebar * { position: relative; z-index: 1; }
+
+  .site-title { font-weight:700; font-size:18px; color:#3C2E23; }
+  .site-sub { font-size:14px; color:#594A3A; }
+
+  .nav {
+    margin-top: 8px;
+    display:flex; flex-direction:column; gap:9px;
+  }
+
+  .nav a {
+    display:block;
+    text-decoration:none;
+    color:var(--muted);
+    padding:10px 12px;
+    border-radius:10px;
+    font-weight:600;
+    transition:all .7s ease;
+  }
+
+  .nav a:hover {
+    transform:translateX(6px);
+    background: var(--card);
+    color: #333;
+  }
+
+  /* === Main layout === */
+  .site {
+    width: 100%;
+    max-width: var(--max-width);
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.5));
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(252, 249, 237, 1);
+    overflow: hidden;
+    transition: margin-left 0.4s ease;
+  }
+
+  .main { padding:36px; }
+
+  .cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 70px;
+    min-height: 100vh;
+    padding: 80px 20px;
+  }
+
+  .hero-card {
+    background: linear-gradient(180deg, rgba(237,232,208), rgba(237,232,208));
+    border-radius: 10px;
+    padding: 50px;
+    max-width: 900px;
+    box-shadow: 0 15px 40px rgba(120,100,80,0.15);
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .sticker {
+    width: 400px;
+    height: 410px;
+    background: linear-gradient(135deg,#FFF6FC, #F0FFFB);
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(150,130,120,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sticker img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+  }
+
+  .hero-title { font-size:32px; color:#4b3b4f; letter-spacing: -0.5px; }
+  .hero-sub { color:#5A4633; margin-top:8px; font-size:15px; font-style: italic; }
+
+  .card {
+    margin-top:40px;
+    background: var(--card);
+    padding:16px;
+    border-radius:12px;
+    color:#4B3929;
+  }
+
+  .footer {
+    margin-top:20px; 
+    font-size:13px; 
+    color:rgba(60,60,80,0.6);
+  }
+
+  @media (max-width:900px){
+    .cover { flex-direction: column; }
+    .sticker { margin-top: 20px; }
+  }
+
+  /* === Dynamic Cursor === */
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #8A7A5D;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.3s ease, border 0.3s ease;
+    z-index: 9999;
+    mix-blend-mode: multiply;
+  }
+
+  body:hover .cursor {
+    background: rgba(219, 201, 184, 0.3);
+    border-color: #5A4633;
+  }
+
+  a:hover ~ .cursor,
+  button:hover ~ .cursor {
+    transform: scale(1.8);
+    background: rgba(138, 122, 93, 0.4);
+    border-color: #3C2E23;
+  }
+  </style>
+</head>
+
+<body>
+  <button class="toggle-btn" id="toggleBtn">☰ It all starts here!</button>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="site-title">Geometry</div>
+      <div class="site-sub">The Father of Geometry and his countless geometrical rules.</div>
+    </div>
+
+    <nav class="nav">
+      <a href="#home">Introduction</a>
+      <a href="#about">Who is Euclid?</a>
+      <a href="#contact">Summary</a>
+      <a href="#page1">Euclid's contirbution in modern life society</a>
+      <a href="#page2">Euclid's Geometrical Rules.</a>
+      <a href="#page3">Problem solving</a>
+      <a href="#page5">Interview with The Father Of Geometry</a>
+	   <a href="#page19">Special Thanks And Credits</a>
+	   <a href="#page18">GROUP REPRESENTATIVE</a>
+    </nav>
+  </aside>
+
+  <div class="site">
+    <main class="main">
+
+      <!-- HOME -->
+      <section id="home" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">The Power Of Geometry: Euclid and Polygons</h1>
+          <p class="hero-sub">Welcome to our website!</p>
+          <div class="card">
+            <h2>Hello Everyone!</h2>
+            <p style="text-align: left;">
+              We are "The Descendents Of Euclid".<br>
+              And our project is called:
+              <h3 style="text-align: left;">"The Power Of Geometry: Euclid and Polygons"</h3>
+              <p style="text-align: left;"> Today, we'll talk about who The Father Of Geometry was and how his 
+              rules are still alive till this very day.<br> Now hop on and strap up and lets start!</p>
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Who Is The Father Of Geometry?</h1>
+          <div class="card">
+ 
+			
+            <video controls width="700" height="300">
+            <source src="111.mp4" type="video/mp4">
+          </video>
+          </div>
+        </article>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Who is Euclid?</h1>
+          <div class="card">
+            <h2 style="text-align: left;"> As we heard from Euclid, we can conclude that he had a noteable presence in the world of geometry.<br> Now, there seems to be a bit of a situation where we will need Euclid's help in.<br><br> <h2 style="text-align: left;"> Let's check it out toghter:</h2></h2>
+          </div>
+        </article>
+      </section>
+
+      <!-- EXTRA PAGES -->
+      <section id="page1" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Euclid's and his Geometrical rules and how it conturbuted in real life.</h1>
+          <div class="card">
+
+		            <video controls width="700" height="300">
+            <source src="777.mp4" type="video/mp4">
+          </video>
+</div>
+        </article>
+       
+      </section>
+
+      <section id="page2" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Euclid's Geomtrical Rules</h1>
+          <div class="card"> <video controls width="700" height="300">
+            <source src="hi.mp4" type="video/mp4">
+          </video></div>
+        </article>
+      </section>
+
+      <section id="page3" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Problem Solving</h1>
+          <div class="card"> <video controls width="700" height="300">
+            <source src="444.mp4" type="video/mp4">
+          </video></div>
+        </article>
+       
+      </section>
+
+
+      <section id="page5" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Let's all welcome the Father Of Geometry 
+          <br>
+          EUCLID!
+          </h1>
+          <video controls width="700" height="300" poster="23.jpeg">
+            <source src="999.mp4" type="video/mp4">
+          </video>
+        </article>
+      </section>
+	  
+	  <section id="page19" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">Hi Everyone (again)</h1>
+          <div class="card"><p style="text-align: left;"> Thank you for everyone attending today from students to coordinators to teachers.<br> We thank everyone for attending.
+		  <br> We sincerely hoped you enjoyed today's presentation.
+		  <br> <br>
+		  Now for my favorite part credits:<br>
+		  Thank you to Aisha Mohamed for being this groups anchor and for perparing the slides!!<br>
+		  Thank you to Tala Jacob for making the ai videos and images included in this presentation!!!!<br>
+		  Thank you Khadija Mohamed for talking with Euclid himself today!!!!!<br> 
+		  Thank you Sarah Mohamed for being our amazing leader and preparing the script and leading all ideas and zoom meetings!!!!! <br> 
+		  Thank you Rana Alorabi for this amazing website and preperation of it!!!!!!!!!<br> 
+		  <img src="28.jpeg" width= "90" height= "81"> <img src="58.jpeg" width= "90" height= "81"> <img src="78.jpeg" width= "90" height= "81"> <img src="88.jpeg" width= "90" height= "81"> <img src="555.jpg" width= "90" height= "81">
+		  </p></div>
+        </article>
+        <div class="sticker"><img src="35.png"></div>
+      </section>
+	  
+	  <section id="page18" class="cover">
+        <article class="hero-card">
+          <h1 class="hero-title">VERY VERY SPECIAL THANK YOU TOOOOOOO</h1>
+         <h2> GROUP REPRESENTATIVE</h2>
+		 <div class="card"><p>
+		 <br>
+		 <h3> MRS. HANA'A!!!!!!!!! <br>
+		 Thank you for teaching us mathematics from A to Z.<br> <br>
+		 <img src="789.jpeg" width= "200" height= "181">
+		 </P>
+		 </div>
+        </article>
+        <div class="sticker"><img src="35.png"></div>
+		
+      </section>
+	  
+    </main>
+  </div>
+
+
+  <!-- Custom Cursor -->
+<div class="cursor"></div>
+
+<script>
+  const toggleBtn = document.getElementById('toggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const links = document.querySelectorAll('.nav a');
+
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+  });
+
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+    });
+  });
+
+  // === Clean Circle Cursor (no glow) ===
+  const cursor = document.querySelector(".cursor");
+
+  document.addEventListener("mousemove", e => {
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+  });
+
+  document.addEventListener("mousedown", () => {
+    cursor.style.transform = "translate(-50%, -50%) scale(0.8)";
+  });
+
+  document.addEventListener("mouseup", () => {
+    cursor.style.transform = "translate(-50%, -50%) scale(1)";
+  });
+</script>
+
+</body>
+</html>
